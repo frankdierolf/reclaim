@@ -1,0 +1,24 @@
+{
+  "name": "mpp-umami-paywall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HTTP-402 micropayment paywall in front of Umami analytics (Tempo / MPP)",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "pay": "tsx client/pay.ts",
+    "agent": "tsx agent/loop.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.0.5",
+    "hono": "^4.12.26",
+    "mppx": "^0.7.0",
+    "viem": "^2.52.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  }
+}

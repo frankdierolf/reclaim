@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Reclaim the value of your data — Futura × Tempo MPP</title>
+<meta name="description" content="Turn any website's analytics into a pay-per-query endpoint. Agents pay in stablecoin, you get paid — not Google. A Futura × Tempo MPP hackathon submission." />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spectral:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+<script>document.documentElement.classList.add('js')</script>
+<style>
+  :root{
+    --ink:#141414; --ink-2:#3d3d3d; --muted:#6b6b66;
+    --paper:#fafafa; --paper-2:#f1f1ef; --card:#ffffff;
+    --line:#e4e4df; --line-2:#d2d2cc; --black:#101010;
+    --sans:'Schibsted Grotesk', system-ui, sans-serif;
+    --serif:'Spectral', Georgia, serif;
+    --pad:clamp(20px, 5vw, 64px);
+    --maxw:1140px;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+  a{color:inherit}
+  ::selection{background:var(--ink); color:var(--paper)}
+  :focus-visible{outline:2px solid var(--ink); outline-offset:3px; border-radius:5px}
+  .outro :focus-visible, nav .pill.solid:focus-visible{outline-color:var(--paper)}
+  @media (pointer:coarse){ .pill,.btn{min-height:44px} }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 var(--pad)}
+  .serif{font-family:var(--serif); font-style:italic; font-weight:500}
+  .eyebrow{font-size:12.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  h1,h2,h3{letter-spacing:-.025em; text-wrap:balance; margin:0}
+  p{text-wrap:pretty}
+
+  /* nav */
+  nav{position:sticky; top:0; z-index:20; backdrop-filter:saturate(1.2) blur(8px);
+    background:color-mix(in srgb, var(--paper) 80%, transparent); border-bottom:1px solid var(--line)}
+  nav .row{display:flex; align-items:center; justify-content:space-between; height:62px}
+  nav .brand{font-weight:800; letter-spacing:-.02em; font-size:16px}
+  nav .brand i{font-family:var(--serif); font-weight:500}
+  nav .links{display:flex; gap:8px; align-items:center}
+  .pill{font-size:13.5px; font-weight:600; text-decoration:none; padding:9px 15px; border-radius:100px; transition:background .2s, color .2s, transform .2s var(--ease)}
+  .pill.ghost{color:var(--ink-2)} .pill.ghost:hover{background:var(--paper-2)}
+  .pill.solid{background:var(--ink); color:var(--paper)} .pill.solid:hover{transform:translateY(-1px)}
+  @media (max-width:620px){ nav .links .ghost{display:none} }
+
+  /* hero */
+  .hero{padding:clamp(56px,9vw,104px) 0 clamp(40px,6vw,72px)}
+  .hero .grid{display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(28px,5vw,64px); align-items:center}
+  .hero .eyebrow{margin-bottom:20px}
+  .hero h1{font-size:clamp(40px,6.4vw,74px); font-weight:800; line-height:1.02}
+  .hero p.sub{font-size:clamp(17px,1.7vw,20px); color:var(--ink-2); max-width:46ch; margin:22px 0 0}
+  .hero .cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:34px}
+  .btn{display:inline-flex; align-items:center; gap:8px; font-family:var(--sans); font-weight:700; font-size:15px;
+    text-decoration:none; padding:14px 22px; border-radius:12px; transition:transform .2s var(--ease), background .2s, border-color .2s, color .2s}
+  .btn.solid{background:var(--ink); color:var(--paper)} .btn.solid:hover{transform:translateY(-2px)}
+  .btn.line{border:1px solid var(--line-2); color:var(--ink)} .btn.line:hover{border-color:var(--ink); transform:translateY(-2px)}
+  .hero figure{margin:0}
+  @media (max-width:860px){ .hero .grid{grid-template-columns:1fr} .hero figure{order:-1; max-width:440px} }
+
+  /* sections */
+  section.block{padding:clamp(56px,8vw,104px) 0; border-top:1px solid var(--line)}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,5vw,72px); align-items:center}
+  .two.flip .copy{order:2}
+  @media (max-width:820px){ .two{grid-template-columns:1fr; gap:32px} .two.flip .copy{order:0} }
+  .copy h2{font-size:clamp(28px,4vw,44px); font-weight:800; line-height:1.06}
+  .copy .eyebrow{margin-bottom:16px}
+  .copy p{color:var(--ink-2); font-size:clamp(16px,1.5vw,18px); max-width:42ch; margin:18px 0 0}
+  .marks{list-style:none; padding:0; margin:26px 0 0; display:grid; gap:2px}
+  .marks li{display:flex; gap:12px; align-items:baseline; padding:12px 0; border-top:1px solid var(--line); font-size:15.5px}
+  .marks li::before{content:""; width:7px; height:7px; margin-top:7px; flex:0 0 auto; background:var(--ink); border-radius:2px}
+  .marks .neg::before{background:none; border:1.5px solid var(--line-2); border-radius:50%}
+  figure{margin:0; display:flex; justify-content:center}
+  .frame{width:100%; max-width:480px; aspect-ratio:7/5; background:var(--card); border:1px solid var(--line);
+    border-radius:18px; display:flex; align-items:center; justify-content:center; padding:26px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02), 0 18px 40px -28px rgba(0,0,0,.18)}
+  svg{display:block; width:100%; height:auto; overflow:visible}
+  .ln{fill:none; stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .ln.soft{stroke:var(--line-2)} .ln.thin{stroke-width:1.5}
+  .fillink{fill:var(--ink)} .fillmute{fill:var(--muted)} .fillpaper{fill:var(--paper)}
+  .dim{opacity:.4}
+
+  /* how */
+  .how{text-align:center}
+  .how .head{max-width:620px; margin:0 auto clamp(36px,5vw,56px)}
+  .how h2{font-size:clamp(28px,4vw,44px); font-weight:800}
+  .how .head p{color:var(--ink-2); margin:16px auto 0; max-width:46ch}
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; counter-reset:s}
+  .stepcard{text-align:left; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 20px 24px; position:relative; transition:transform .3s var(--ease), box-shadow .3s}
+  .stepcard:hover{transform:translateY(-3px); box-shadow:0 18px 40px -28px rgba(0,0,0,.25)}
+  .stepcard .ic{width:38px; height:38px; margin-bottom:16px}
+  .stepcard .n{position:absolute; top:18px; right:20px; font-family:var(--serif); font-style:italic; font-size:22px; color:var(--line-2)}
+  .stepcard h3{font-size:17px; font-weight:700; margin-bottom:6px}
+  .stepcard p{font-size:14.5px; color:var(--muted); margin:0; line-height:1.5}
+  .features{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:36px}
+  .chip{font-size:13.5px; font-weight:600; color:var(--ink-2); background:var(--paper-2); border:1px solid var(--line); padding:8px 14px; border-radius:100px}
+  .chip b{color:var(--ink)}
+  @media (max-width:820px){ .steps{grid-template-columns:1fr 1fr} }
+  @media (max-width:480px){ .steps{grid-template-columns:1fr} }
+
+  /* outro */
+  .outro{background:var(--black); color:var(--paper); text-align:center; border:0; padding:clamp(72px,11vw,132px) 0}
+  .outro ::selection{background:var(--paper); color:var(--black)}
+  .outro .eyebrow{color:#8a8a86}
+  .outro h2{font-size:clamp(36px,7vw,80px); font-weight:800; line-height:1.0; margin:18px auto 0; max-width:16ch}
+  .outro h2 .serif{color:#fff}
+  .outro p{color:#bdbdb8; font-size:clamp(17px,2vw,20px); max-width:40ch; margin:22px auto 0}
+  .outro .btn.solid{background:var(--paper); color:var(--black)}
+  .outro .btn.line{border-color:rgba(250,250,250,.32); color:var(--paper)}
+  .outro .btn.line:hover{border-color:var(--paper)}
+  .outro .cta{justify-content:center; margin-top:40px}
+
+  footer{background:var(--black); color:#7e7e79; border-top:1px solid rgba(250,250,250,.1); padding:26px 0 40px;
+    text-align:center; font-size:13px; letter-spacing:.02em}
+  footer b{color:#bdbdb8; font-weight:600}
+
+  /* reveal motion */
+  .js .reveal{opacity:0; transform:translateY(22px)}
+  .reveal.in{opacity:1; transform:none; transition:opacity .8s var(--ease), transform .8s var(--ease)}
+  .js .stagger > *{opacity:0; transform:translateY(18px)}
+  .stagger.in > *{opacity:1; transform:none; transition:opacity .7s var(--ease), transform .7s var(--ease)}
+  .stagger.in > *:nth-child(2){transition-delay:.08s}
+  .stagger.in > *:nth-child(3){transition-delay:.16s}
+  .stagger.in > *:nth-child(4){transition-delay:.24s}
+
+  /* svg motion */
+  .draw{stroke-dasharray:var(--len,400); stroke-dashoffset:var(--len,400); animation:draw 1.4s var(--ease) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .flow{animation:flow 2.6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-40}}
+  .float{animation:float 5s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .pulse{transform-origin:center; animation:pulse 3s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .js .reveal, .js .stagger > *{opacity:1; transform:none}
+    .draw{stroke-dashoffset:0; animation:none}
+    .flow,.float,.pulse{animation:none}
+    .btn,.pill,.stepcard{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap row">
+    <div class="brand">Reclaim<i>.</i></div>
+    <div class="links">
+      <a class="pill ghost" href="https://sbbnev.com" target="_blank" rel="noopener">The source</a>
+      <a class="pill solid" href="https://mpp.sbbnev.com/demo" target="_blank" rel="noopener">Live demo →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== INTRO ===================== -->
+<header class="hero">
+  <div class="wrap grid">
+    <div class="copy stagger reveal">
+      <div class="eyebrow">Futura Camp · Tempo MPP Hackathon</div>
+      <h1>Reclaim the <span class="serif">value</span> of your data.</h1>
+      <p class="sub">Turn any website's analytics into a pay-per-query endpoint. An agent pays a fraction of a cent in stablecoin and gets the data. You get paid — not Google.</p>
+      <div class="cta">
+        <a class="btn solid" href="https://mpp.sbbnev.com/demo" target="_blank" rel="noopener">See the live demo</a>
+        <a class="btn line" href="#how">How it works</a>
+      </div>
+    </div>
+    <figure class="reveal">
+      <!-- hero: value fork — data leaves the site; old path dims to "Google", new path pays "You" -->
+      <svg viewBox="0 0 460 320" role="img" aria-label="A site's data flows toward value: the faded path goes to Google, the bold path pays you.">
+        <!-- site -->
+        <g class="float">
+          <rect class="ln" x="20" y="120" width="120" height="86" rx="10"/>
+          <line class="ln thin" x1="20" y1="142" x2="140" y2="142"/>
+          <circle class="fillmute" cx="33" cy="131" r="2.4"/><circle class="fillmute" cx="43" cy="131" r="2.4"/><circle class="fillmute" cx="53" cy="131" r="2.4"/>
+          <rect class="fillink" x="36" y="178" width="10" height="16"/><rect class="fillink" x="54" y="168" width="10" height="26"/><rect class="fillink" x="72" y="158" width="10" height="36"/><rect class="fillink" x="90" y="174" width="10" height="20"/><rect class="fillink" x="108" y="164" width="10" height="30"/>
+          <text x="80" y="232" text-anchor="middle" font-family="Spectral" font-style="italic" font-size="14" fill="#737370">your site</text>
+        </g>
+        <!-- fork node -->
+        <circle class="ln" cx="210" cy="163" r="6" fill="#fafafa"/>
+        <path class="ln thin" d="M146 163 H204"/>
+        <!-- OLD path -> Google (dim) -->
+        <path class="ln soft" style="--len:150" d="M216 159 C 270 130, 300 96, 348 92"/>
+        <g class="dim">
+          <rect class="ln soft" x="352" y="70" width="92" height="44" rx="9"/>
+          <text x="398" y="97" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="700" font-size="15" fill="#737370">Google</text>
+        </g>
+        <text x="300" y="118" text-anchor="middle" font-family="Spectral" font-style="italic" font-size="12.5" fill="#a8a8a4">the old way</text>
+        <!-- NEW path -> You (bold) with traveling coin -->
+        <path class="ln draw" style="--len:170" d="M216 168 C 272 196, 300 232, 348 236"/>
+        <path class="ln flow" stroke-dasharray="2 8" d="M216 168 C 272 196, 300 232, 348 236"/>
+        <g>
+          <rect class="ln" x="350" y="214" width="94" height="46" rx="10" fill="#fafafa"/>
+          <text x="397" y="242" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="800" font-size="16" fill="#141414">You</text>
+          <circle class="ln pulse" cx="333" cy="218" r="10"/>
+          <text x="333" y="223" text-anchor="middle" font-family="Spectral" font-style="italic" font-size="11" fill="#141414">¢</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+</header>
+
+<!-- ===================== PROBLEM ===================== -->
+<section class="block">
+  <div class="wrap two">
+    <div class="copy reveal">
+      <div class="eyebrow">The problem</div>
+      <h2>Small sites earn nothing from their own data.</h2>
+      <p>Every site keeps a quiet record of who shows up and what they care about. On the big platforms that's worth billions. On yours it leaks to ad networks for free.</p>
+      <ul class="marks">
+        <li class="neg">Owners have no way to sell their analytics</li>
+        <li class="neg">Agents can't buy ground-truth niche data anywhere</li>
+        <li class="neg">The value flows to aggregators, not the site</li>
+      </ul>
+    </div>
+    <figure class="reveal">
+      <div class="frame">
+        <svg viewBox="0 0 300 220" role="img" aria-label="Data drains away from a small site to faceless aggregators while the owner gets nothing.">
+          <rect class="ln" x="26" y="80" width="78" height="60" rx="9"/>
+          <line class="ln thin" x1="26" y1="98" x2="104" y2="98"/>
+          <circle class="fillmute" cx="37" cy="89" r="2"/><circle class="fillmute" cx="45" cy="89" r="2"/>
+          <text x="65" y="162" text-anchor="middle" font-family="Spectral" font-style="italic" font-size="12.5" fill="#737370">your site</text>
+          <!-- draining dots -->
+          <path class="ln flow" stroke-dasharray="2 9" d="M108 112 H196"/>
+          <circle class="fillmute" cx="130" cy="112" r="2.6"/><circle class="fillmute" cx="152" cy="112" r="2.6"/><circle class="fillmute" cx="174" cy="112" r="2.6"/>
+          <!-- aggregators -->
+          <g class="dim">
+            <rect class="ln soft" x="204" y="74" width="22" height="22" rx="4"/>
+            <rect class="ln soft" x="232" y="98" width="22" height="22" rx="4"/>
+            <rect class="ln soft" x="204" y="122" width="22" height="22" rx="4"/>
+            <rect class="ln soft" x="232" y="62" width="22" height="22" rx="4"/>
+          </g>
+          <text x="240" y="166" text-anchor="middle" font-family="Spectral" font-style="italic" font-size="12" fill="#a8a8a4">ad networks</text>
+          <!-- you: 0 -->
+          <text x="65" y="196" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="700" font-size="13" fill="#141414">you receive</text>
+          <text x="170" y="197" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="800" font-size="15" fill="#141414">€0.00</text>
+        </svg>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================== SOLUTION ===================== -->
+<section class="block">
+  <div class="wrap two flip">
+    <div class="copy reveal">
+      <div class="eyebrow">The solution</div>
+      <h2>Put a price on it. <span class="serif">Per query.</span></h2>
+      <p>A micropayment paywall sits in front of your analytics. A buyer asks, the page replies <b>402 — Payment Required</b>, they pay in stablecoin, the data is released. Payment replaces the login.</p>
+      <ul class="marks">
+        <li>No account, no API key, no invoice</li>
+        <li>Sub-cent pricing — built for agents</li>
+        <li>You get paid on every single request</li>
+      </ul>
+    </div>
+    <figure class="reveal">
+      <div class="frame">
+        <svg viewBox="0 0 300 220" role="img" aria-label="A coin pays a paywall gate and the analytics data is released.">
+          <!-- gate -->
+          <rect class="ln" x="118" y="48" width="64" height="124" rx="10"/>
+          <line class="ln thin" x1="150" y1="48" x2="150" y2="172"/>
+          <circle class="ln" cx="150" cy="110" r="11"/>
+          <path class="ln thin" d="M150 110 V124"/>
+          <!-- coin in -->
+          <g>
+            <circle class="ln pulse" cx="48" cy="110" r="15"/>
+            <text x="48" y="116" text-anchor="middle" font-family="Spectral" font-style="italic" font-size="15" fill="#141414">¢</text>
+            <path class="ln flow" stroke-dasharray="2 8" d="M66 110 H112"/>
+          </g>
+          <!-- data out -->
+          <path class="ln draw" style="--len:60" d="M188 110 H236"/>
+          <g class="float">
+            <rect class="fillink" x="244" y="98" width="8" height="24"/><rect class="fillink" x="256" y="88" width="8" height="34"/><rect class="fillink" x="268" y="104" width="8" height="18"/>
+          </g>
+          <text x="150" y="196" text-anchor="middle" font-family="Spectral" font-style="italic" font-size="12.5" fill="#737370">402 · pay · unlock</text>
+        </svg>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================== HOW (third section) ===================== -->
+<section class="block how" id="how">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow" style="text-align:center">How it works</div>
+      <h2 style="margin-top:14px">Four steps, no contracts.</h2>
+      <p>An old, unused corner of the web — HTTP 402 — finally has a job.</p>
+    </div>
+    <div class="steps stagger reveal">
+      <div class="stepcard">
+        <span class="n">i</span>
+        <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect class="ln" x="4" y="7" width="24" height="18" rx="3"/><path class="ln thin" d="M4 12h24"/><circle class="fillink" cx="8" cy="9.5" r="1.1"/></svg>
+        <h3>Request</h3>
+        <p>A person or AI agent asks your site for its stats.</p>
+      </div>
+      <div class="stepcard">
+        <span class="n">ii</span>
+        <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect class="ln" x="8" y="14" width="16" height="12" rx="2.5"/><path class="ln" d="M11 14v-3a5 5 0 0 1 10 0v3"/></svg>
+        <h3>402</h3>
+        <p>The page replies <b>Payment Required</b> and names its price.</p>
+      </div>
+      <div class="stepcard">
+        <span class="n">iii</span>
+        <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><circle class="ln" cx="16" cy="16" r="10"/><path class="ln thin" d="M16 11v10M13 13.5h4.5a2 2 0 0 1 0 4H13M13 18.5h5"/></svg>
+        <h3>Payment</h3>
+        <p>They pay a fraction of a cent in stablecoin on Tempo.</p>
+      </div>
+      <div class="stepcard">
+        <span class="n">iv</span>
+        <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect class="ln" x="5" y="6" width="22" height="20" rx="3"/><path class="ln" d="M11 16l3.5 3.5L22 12"/></svg>
+        <h3>Released</h3>
+        <p>The data returns with a receipt. You've been paid.</p>
+      </div>
+    </div>
+    <div class="features reveal">
+      <span class="chip"><b>No account</b></span>
+      <span class="chip"><b>No API key</b></span>
+      <span class="chip"><b>Sub-cent</b> per query</span>
+      <span class="chip"><b>Agent-ready</b></span>
+      <span class="chip">Settled on <b>Tempo</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== OUTRO ===================== -->
+<section class="block outro">
+  <div class="wrap">
+    <div class="eyebrow reveal">The submission</div>
+    <h2 class="reveal">Every site is an <span class="serif">API</span> now.</h2>
+    <p class="reveal">Your data is small, unique, and yours. Sell it by the query — to whoever, or whatever, needs the answer.</p>
+    <div class="cta reveal">
+      <a class="btn solid" href="https://mpp.sbbnev.com/demo" target="_blank" rel="noopener">Try the live demo</a>
+      <a class="btn line" href="https://sbbnev.com" target="_blank" rel="noopener">Visit the source</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Built for the <b>Tempo MPP hackathon</b> at <b>Futura Camp</b>, Berlin · <b>sbbnev.com → mpp.sbbnev.com</b> · settled on Tempo</div>
+</footer>
+
+<script>
+  (function(){
+    var els = document.querySelectorAll('.reveal,.stagger');
+    function revealAll(){ els.forEach(function(el){ el.classList.add('in'); }); }
+    if (!('IntersectionObserver' in window)) { revealAll(); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold:.01, rootMargin:'0px 0px -5% 0px' });
+    els.forEach(function(el){ io.observe(el); });
+    // Failsafe: never ship a blank section. If a reveal hasn't fired (headless
+    // render, background tab, fast scroll), force everything visible.
+    setTimeout(revealAll, 1600);
+    window.addEventListener('load', function(){ setTimeout(revealAll, 400); });
+  })();
+</script>
+</body>
+</html>

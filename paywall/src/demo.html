@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Live demo — an agent buys data · MPP × Tempo</title>
+<meta name="description" content="A live demo where the user is an AI agent: it pays a fraction of a cent in stablecoin per query and gets analytics back. Humans watch it happen." />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spectral:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+<script>document.documentElement.classList.add('js')</script>
+<style>
+  :root{
+    --ink:#141414; --ink-2:#3d3d3d; --muted:#6b6b66;
+    --paper:#fafafa; --paper-2:#f1f1ef; --card:#ffffff;
+    --line:#e4e4df; --line-2:#d2d2cc; --black:#101010;
+    --sans:'Schibsted Grotesk', system-ui, sans-serif;
+    --serif:'Spectral', Georgia, serif;
+    --mono:ui-monospace, SFMono-Regular, Menlo, monospace;
+    --pad:clamp(20px, 5vw, 64px); --maxw:1080px; --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+  a{color:inherit}
+  ::selection{background:var(--ink); color:var(--paper)}
+  :focus-visible{outline:2px solid var(--ink); outline-offset:3px; border-radius:5px}
+  .scribe :focus-visible, .codecard :focus-visible{outline-color:#fafafa}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 var(--pad)}
+  .serif{font-family:var(--serif); font-style:italic; font-weight:500}
+  .mono{font-family:var(--mono)}
+  .eyebrow{font-size:12.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  h1,h2,h3{letter-spacing:-.025em; text-wrap:balance; margin:0}
+  p{text-wrap:pretty}
+
+  nav{position:sticky; top:0; z-index:20; backdrop-filter:saturate(1.2) blur(8px);
+    background:color-mix(in srgb, var(--paper) 80%, transparent); border-bottom:1px solid var(--line)}
+  nav .row{display:flex; align-items:center; justify-content:space-between; height:62px}
+  nav .brand{font-weight:800; letter-spacing:-.02em; font-size:16px}
+  nav .brand i{font-family:var(--serif); font-weight:500}
+  nav .links{display:flex; gap:8px; align-items:center}
+  .pill{font-size:13.5px; font-weight:600; text-decoration:none; padding:9px 15px; border-radius:100px; transition:background .2s,color .2s,transform .2s var(--ease)}
+  .pill.ghost{color:var(--ink-2)} .pill.ghost:hover{background:var(--paper-2)}
+  .pill.solid{background:var(--ink); color:var(--paper)} .pill.solid:hover{transform:translateY(-1px)}
+  @media (max-width:600px){ nav .links .ghost{display:none} }
+
+  /* hero */
+  .hero{padding:clamp(46px,7vw,80px) 0 clamp(20px,3vw,30px); text-align:center}
+  .live{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:22px}
+  .live .dot{width:8px; height:8px; border-radius:50%; background:var(--ink); animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .hero h1{font-size:clamp(34px,5.6vw,62px); font-weight:800; line-height:1.04; max-width:16ch; margin:0 auto}
+  .hero p.sub{font-size:clamp(16.5px,1.7vw,19px); color:var(--ink-2); max-width:50ch; margin:20px auto 0}
+
+  /* demo console */
+  .console{margin:clamp(30px,4vw,46px) 0 0; background:var(--card); border:1px solid var(--line); border-radius:20px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02), 0 30px 60px -42px rgba(0,0,0,.28); overflow:hidden}
+  .console .bar{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    padding:18px clamp(18px,3vw,26px); border-bottom:1px solid var(--line)}
+  .epc{min-width:0}
+  .epc .k{font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+  .epc .ep{font-family:var(--mono); font-size:13.5px; color:var(--ink); margin-top:5px; word-break:break-all}
+  .epc .price{margin-top:7px; font-size:14px; color:var(--ink-2)}
+  .epc .price b{font-weight:700}
+  .runbtn{flex:0 0 auto}
+  .btn{display:inline-flex; align-items:center; gap:8px; font-family:var(--sans); font-weight:700; font-size:15px;
+    text-decoration:none; border:0; cursor:pointer; padding:14px 22px; border-radius:12px;
+    transition:transform .2s var(--ease), background .2s, border-color .2s, color .2s, opacity .2s}
+  .btn.solid{background:var(--ink); color:var(--paper)} .btn.solid:hover{transform:translateY(-2px)}
+  .btn.solid:disabled{opacity:.5; cursor:wait; transform:none}
+  .btn.line{border:1px solid var(--line-2); color:var(--ink); background:transparent} .btn.line:hover{border-color:var(--ink)}
+
+  /* flow steps */
+  .flow{display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--line)}
+  .fstep{padding:16px 18px; border-right:1px solid var(--line); display:flex; gap:11px; align-items:center; transition:background .3s, opacity .3s}
+  .fstep:last-child{border-right:0}
+  .fstep .b{width:9px; height:9px; border-radius:50%; border:1.5px solid var(--line-2); flex:0 0 auto; transition:background .3s, border-color .3s}
+  .fstep .t{font-size:13.5px; font-weight:600; color:var(--muted)}
+  .fstep.on{background:var(--paper-2)} .fstep.on .t{color:var(--ink)} .fstep.on .b{border-color:var(--ink)}
+  .fstep.done .b{background:var(--ink); border-color:var(--ink)} .fstep.done .t{color:var(--ink)}
+  @media (max-width:680px){ .flow{grid-template-columns:1fr 1fr} .fstep:nth-child(2){border-right:0} }
+
+  /* transcript */
+  .scribe{background:var(--black); color:#e9e9e6; padding:clamp(18px,3vw,26px); font-family:var(--mono); font-size:13.5px; line-height:1.9; min-height:132px}
+  .scribe ::selection{background:#fff; color:#000}
+  .scribe .ln{display:flex; gap:10px; opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
+  .scribe .ln.show{opacity:1; transform:none}
+  .scribe .who{color:#7e7e79; flex:0 0 54px}
+  .scribe .who.a{color:#cfcfca} .scribe .arrow{color:#7e7e79}
+  .scribe .ok{color:#fff; font-weight:600}
+  .scribe a{color:#cfcfca; text-decoration:underline; text-underline-offset:2px}
+  .scribe .idle{color:#8c8c86}
+
+  /* result */
+  .result{display:none; border-top:1px solid rgba(255,255,255,.08)}
+  .result.show{display:block}
+  .tiles{display:grid; grid-template-columns:repeat(4,1fr); background:var(--black)}
+  .tile{padding:18px 20px; border-right:1px solid rgba(255,255,255,.08); color:#fff}
+  .tile:last-child{border-right:0}
+  .tile .v{font-size:28px; font-weight:800; line-height:1}
+  .tile .k{font-size:12px; color:#8d8d88; margin-top:7px; text-transform:capitalize}
+  @media (max-width:680px){ .tiles{grid-template-columns:1fr 1fr} .tile:nth-child(2){border-right:0} .tile:nth-child(1),.tile:nth-child(2){border-bottom:1px solid rgba(255,255,255,.08)} }
+
+  /* meters */
+  .meters{display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line)}
+  .meter{padding:18px clamp(16px,3vw,24px); border-right:1px solid var(--line)}
+  .meter:last-child{border-right:0}
+  .meter .v{font-size:22px; font-weight:800} .meter .v .serif{font-size:18px; color:var(--muted)}
+  .meter .k{font-size:12.5px; color:var(--muted); margin-top:3px}
+  .agentrow{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:16px clamp(16px,3vw,24px); border-top:1px solid var(--line); background:var(--paper-2)}
+  .agentrow .lbl{font-size:14px; color:var(--ink-2)} .agentrow .lbl b{color:var(--ink)}
+  .toggle{display:inline-flex; align-items:center; gap:10px; cursor:pointer; user-select:none; font-weight:700; font-size:14px;
+    font-family:inherit; color:inherit; background:none; border:0; padding:6px 4px; border-radius:8px}
+  .switch{width:46px; height:26px; border-radius:100px; background:var(--line-2); position:relative; transition:background .2s}
+  .switch::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s var(--ease)}
+  .toggle.on .switch{background:var(--ink)} .toggle.on .switch::after{transform:translateX(20px)}
+  .err{display:none; padding:14px clamp(16px,3vw,24px); border-top:1px solid var(--line); color:#a11; font-size:14px; background:#fbf3f3}
+  @media (max-width:680px){ .meters{grid-template-columns:1fr} .meter{border-right:0; border-bottom:1px solid var(--line)} }
+
+  /* quickstart */
+  .qs{padding:clamp(54px,7vw,88px) 0}
+  .qs .head{text-align:center; max-width:620px; margin:0 auto clamp(28px,4vw,40px)}
+  .qs h2{font-size:clamp(26px,3.6vw,40px); font-weight:800}
+  .qs .head p{color:var(--ink-2); margin:14px auto 0; max-width:46ch}
+  .qsgrid{display:grid; grid-template-columns:1.3fr .9fr; gap:18px; align-items:start}
+  @media (max-width:780px){ .qsgrid{grid-template-columns:1fr} }
+  .codecard{background:var(--black); border-radius:16px; overflow:hidden}
+  .codecard .top{display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.08)}
+  .codecard .top .t{font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8d8d88}
+  .copy{font-family:var(--sans); font-size:12.5px; font-weight:600; color:#cfcfca; background:rgba(255,255,255,.08); border:0; border-radius:8px; padding:7px 12px; cursor:pointer; transition:background .2s}
+  .copy:hover{background:rgba(255,255,255,.16)}
+  .codecard pre{margin:0; padding:18px 16px; color:#e9e9e6; font-family:var(--mono); font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-word}
+  .codecard pre .c{color:#8d8d88}
+  .facts{border:1px solid var(--line); border-radius:16px; overflow:hidden}
+  .fact{display:flex; justify-content:space-between; gap:14px; padding:15px 18px; border-bottom:1px solid var(--line); font-size:14.5px}
+  .fact:last-child{border-bottom:0}
+  .fact .k{color:var(--muted)} .fact .v{font-family:var(--mono); font-size:13px; text-align:right; word-break:break-all}
+
+  @media (pointer:coarse){ .pill,.copy,.toggle{min-height:44px} }
+  footer{background:var(--black); color:#7e7e79; padding:26px 0 40px; text-align:center; font-size:13px}
+  footer a{color:#bdbdb8} footer b{color:#bdbdb8; font-weight:600}
+
+  .js .reveal{opacity:0; transform:translateY(20px)}
+  .reveal.in{opacity:1; transform:none; transition:opacity .7s var(--ease), transform .7s var(--ease)}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .js .reveal{opacity:1; transform:none}
+    .live .dot{animation:none}
+    .btn,.pill,.switch::after{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap row">
+    <div class="brand">MPP<i>.</i> demo</div>
+    <div class="links">
+      <a class="pill ghost" href="https://futura.sbbnev.com" target="_blank" rel="noopener">The idea</a>
+      <a class="pill solid" href="https://sbbnev.com" target="_blank" rel="noopener">The source</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO — one clear message -->
+<header class="hero">
+  <div class="wrap">
+    <div class="live"><span class="dot"></span> Live · Tempo testnet</div>
+    <h1>This page is talking to an <span class="serif">agent.</span><br>You're just watching.</h1>
+    <p class="sub">An AI agent pays a fraction of a cent in stablecoin, per request, and gets analytics back. No account, no API key. Press the button and watch one payment clear — for real.</p>
+  </div>
+</header>
+
+<!-- DEMO CONSOLE -->
+<div class="wrap">
+  <section class="console" aria-label="Live paid-query demo">
+    <div class="bar">
+      <div class="epc">
+        <div class="k">Paid endpoint</div>
+        <div class="ep" id="ep">GET /v1/sites/…/stats</div>
+        <div class="price"><b id="price">—</b> <span id="cur">pathUSD</span> · settled on Tempo</div>
+      </div>
+      <div class="runbtn">
+        <button class="btn solid" id="runBtn" onclick="buy()">Run a paid query →</button>
+      </div>
+    </div>
+
+    <div class="flow" id="flow">
+      <div class="fstep" data-s="1"><span class="b"></span><span class="t">Request</span></div>
+      <div class="fstep" data-s="2"><span class="b"></span><span class="t">402</span></div>
+      <div class="fstep" data-s="3"><span class="b"></span><span class="t">Pay on Tempo</span></div>
+      <div class="fstep" data-s="4"><span class="b"></span><span class="t">Data + receipt</span></div>
+    </div>
+
+    <div class="scribe" id="scribe" aria-live="polite">
+      <div class="ln show"><span class="who idle"></span><span class="idle">// press “Run a paid query” — the agent will do the rest</span></div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="tiles" id="tiles"></div>
+    </div>
+
+    <div class="err" id="err"></div>
+
+    <div class="meters">
+      <div class="meter"><div class="v" id="revenue">—</div><div class="k">Revenue earned (pathUSD)</div></div>
+      <div class="meter"><div class="v" id="count">0</div><div class="k">Queries paid this session</div></div>
+      <div class="meter"><div class="v" id="buyerBal">—</div><div class="k">Agent wallet balance</div></div>
+    </div>
+
+    <div class="agentrow">
+      <div class="lbl"><b>🤖 Autonomous mode.</b> Let the agent keep buying on its own, every 5 seconds.</div>
+      <button type="button" class="toggle" id="agentToggle" role="switch" aria-checked="false" aria-label="Autonomous agent mode" onclick="toggleAgent()"><span class="switch" aria-hidden="true"></span><span id="agentLbl">Agent off</span></button>
+    </div>
+  </section>
+</div>
+
+<!-- QUICK START -->
+<section class="qs">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow" style="text-align:center">Quick start</div>
+      <h2 style="margin-top:12px">Point your own agent at it.</h2>
+      <p>It already speaks MPP. Hand it this and it pays the 402 on its own — no key to provision, no contract to sign.</p>
+    </div>
+    <div class="qsgrid reveal">
+      <div class="codecard">
+        <div class="top"><span class="t">Agent prompt</span><button class="copy" id="copyBtn" onclick="copyPrompt()">Copy</button></div>
+        <pre id="prompt"><span class="c"># loading…</span></pre>
+      </div>
+      <div class="facts" id="facts">
+        <div class="fact"><span class="k">Network</span><span class="v" id="f-net">Tempo testnet</span></div>
+        <div class="fact"><span class="k">Token</span><span class="v" id="f-token">pathUSD</span></div>
+        <div class="fact"><span class="k">Price / query</span><span class="v" id="f-price">—</span></div>
+        <div class="fact"><span class="k">Auth</span><span class="v">none — pay the 402</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    The live demo for <a href="https://futura.sbbnev.com" target="_blank" rel="noopener">the idea</a> ·
+    Built on <b>MPP</b> · <b>Tempo</b> · <b>Umami</b> · <b>sbbnev.com → mpp.sbbnev.com</b>
+  </div>
+</footer>
+
+<script>
+let INFO=null, count=0, agentTimer=null, busy=false, PROMPT='';
+
+const $=id=>document.getElementById(id);
+const short=id=>id?id.slice(0,8)+'…':'…';
+const fmt=v=>v==null?'—':(+v).toLocaleString();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function loadInfo(){
+  INFO = await (await fetch('/demo/info')).json();
+  const url = location.origin + '/v1/sites/' + INFO.websiteId + '/stats';
+  $('ep').textContent = 'GET /v1/sites/'+short(INFO.websiteId)+'/stats';
+  $('price').textContent = INFO.price;
+  $('f-price').textContent = INFO.price + ' pathUSD';
+  $('f-net').textContent = INFO.testnet ? 'Tempo testnet (Moderato)' : 'Tempo';
+  PROMPT = 'You have an MPP wallet funded with pathUSD on Tempo.\n'+
+           'Fetch the analytics at:\n  '+url+'\n'+
+           'It returns HTTP 402 (Payment Required). Pay the quoted\n'+
+           'charge in pathUSD, then read the JSON it returns.';
+  $('prompt').textContent = PROMPT;
+  if(!INFO.buyerEnabled){ $('runBtn').disabled=true; $('runBtn').textContent='Demo buyer offline'; }
+  refreshState();
+}
+
+async function refreshState(){
+  try{
+    const s = await (await fetch('/demo/state')).json();
+    if(s.revenue!=null) $('revenue').innerHTML = (+s.revenue).toFixed(3)+' <span class="serif">pathUSD</span>';
+    if(s.buyerBalance!=null) $('buyerBal').textContent = Math.floor(+s.buyerBalance).toLocaleString();
+  }catch(e){}
+}
+
+function setStep(n){
+  document.querySelectorAll('#flow .fstep').forEach(el=>{
+    const s=+el.dataset.s; el.classList.remove('on');
+    el.classList.toggle('done', s<n); if(s===n) el.classList.add('on');
+  });
+}
+function resetSteps(){ document.querySelectorAll('#flow .fstep').forEach(el=>el.classList.remove('on','done')); }
+
+function line(who, cls, html){
+  const row=document.createElement('div'); row.className='ln';
+  row.innerHTML = '<span class="who '+(cls||'')+'">'+who+'</span><span>'+html+'</span>';
+  $('scribe').appendChild(row);
+  requestAnimationFrame(()=>row.classList.add('show'));
+  $('scribe').scrollTop = $('scribe').scrollHeight;
+  return row;
+}
+
+async function buy(){
+  if(busy || !INFO) return; busy=true;
+  $('runBtn').disabled=true; $('err').style.display='none';
+  $('result').classList.remove('show'); $('scribe').innerHTML=''; resetSteps();
+
+  setStep(1); line('agent','a','→ <span>GET /v1/sites/'+short(INFO.websiteId)+'/stats</span>'); await sleep(360);
+  setStep(2); line('server','','← <span>402 Payment Required · '+INFO.price+' pathUSD</span>'); await sleep(360);
+  setStep(3); line('agent','a','→ <span>pay '+INFO.price+' pathUSD · signing on Tempo…</span>');
+
+  try{
+    const d = await (await fetch('/demo/buy',{method:'POST'})).json();
+    if(!d.ok) throw new Error(d.error||('HTTP '+d.status));
+    const ref = d.receipt && d.receipt.reference;
+    const txt = ref ? (d.txUrl?'<a href="'+d.txUrl+'" target="_blank" rel="noopener">'+ref.slice(0,12)+'…</a>':ref.slice(0,12)+'…') : '';
+    line('server','','← <span class="ok">200 OK</span> · '+d.durationMs+' ms · tx '+txt);
+    setStep(5);
+    renderTiles(d.data);
+    count++; $('count').textContent=count;
+    refreshState();
+  }catch(e){
+    $('err').textContent='✕ '+e.message; $('err').style.display='block';
+    line('server','','← <span>error: '+e.message+'</span>'); resetSteps();
+  }finally{ busy=false; $('runBtn').disabled=false; }
+}
+
+function renderTiles(s){
+  s=s||{};
+  const keys=['pageviews','visitors','visits','bounces'];
+  $('tiles').innerHTML = keys.map(k=>'<div class="tile"><div class="v">'+fmt(s[k])+'</div><div class="k">'+k+'</div></div>').join('');
+  $('result').classList.add('show');
+}
+
+function toggleAgent(){
+  const on=$('agentToggle').classList.toggle('on');
+  $('agentToggle').setAttribute('aria-checked', on?'true':'false');
+  $('agentLbl').textContent = on?'Agent on':'Agent off';
+  if(on){ buy(); agentTimer=setInterval(()=>{ if(!busy) buy(); }, 5000); }
+  else { clearInterval(agentTimer); agentTimer=null; }
+}
+
+function copyPrompt(){
+  navigator.clipboard.writeText(PROMPT).then(()=>{
+    const b=$('copyBtn'); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1400);
+  }).catch(()=>{});
+}
+
+// reveal (with failsafe so nothing ships blank)
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  function all(){ els.forEach(e=>e.classList.add('in')); }
+  if(!('IntersectionObserver' in window)){ all(); }
+  else { var io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.01,rootMargin:'0px 0px -5% 0px'});
+    els.forEach(e=>io.observe(e)); setTimeout(all,1600); }
+})();
+
+loadInfo();
+</script>
+</body>
+</html>

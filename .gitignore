@@ -1,0 +1,14 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# secrets & local config — NEVER commit
+.env
+**/.env
+*.env.local
+wallets.testnet.json
+**/wallets.testnet.json
+
+# logs & misc
+*.log
+.DS_Store
